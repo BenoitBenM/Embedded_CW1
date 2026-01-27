@@ -43,6 +43,9 @@ After initial request, app will send requests every ~5 seconds to stay in sync w
 
 All other interactions are very simple where application sends update to database if user wants to update their configuration, or requests information from the database as it sees fit. 
 
+## Communication protocol
+
+Current plan is to use HTTP due to simplicity and security (although MQTT is still not out of the picture and the change may be made).
 
 ## Time prediction
 

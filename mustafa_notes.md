@@ -16,12 +16,13 @@ Database will be hosted on a virtual machine that will likely be connected throu
 
 Choice of database for now is MySQL using python for interfacing (to ensure that everyone can read the code and understand it).
 
-Tables include Temperature records, User's Coffee Observer usage history (timestamps of when they put the coffee cup and when they took the coffee cup away), User's Coffee configuration 
+Tables include Temperature records, User's Coffee Observer usage history (timestamps of when they put the coffee cup and when they took the coffee cup away), User's Coffee configuration.
+
 ### User configuration
 
 
-- User's Coffee Mug weight (IF and only if the user has set this, otherwise it will have the default value)
-- User's temperature preference (floating point number)
+- User's Coffee Mug weight (IF and only if the user has set this, otherwise it will have the default value).
+- User's temperature preference (floating point number).
 - Any other user specific preferences that can be set. 
 
 ### Pi to database communication 
@@ -32,7 +33,7 @@ Remote database then expects an update at least once per minute from the pi, but
 
 No update for more than a minute -> a problem has occured. 
 
-If Coffee cup is collected from the observer, then Pi sends a final message to the database telling it that the coffee "session" has ended, this is also logged in the database (very important) 
+If Coffee cup is collected from the observer, then Pi sends a final message to the database telling it that the coffee "session" has ended, this is also logged in the database (very important) .
 
 
 ### database to app communication

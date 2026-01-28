@@ -45,7 +45,7 @@ All other interactions are very simple where application sends update to databas
 
 ## Communication protocol
 
-Current plan is to use HTTP due to simplicity and security (although MQTT is still not out of the picture and the change may be made).
+MQTT
 
 ## Time prediction
 

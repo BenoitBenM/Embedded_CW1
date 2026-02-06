@@ -1,7 +1,7 @@
 # mqtt_sender.py
 import paho.mqtt.client as mqtt
 
-BROKER_IP = "45.55.48.229"
+BROKER_IP = "localhost"
 TOPIC = "mugshot/2/1/"
 
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)

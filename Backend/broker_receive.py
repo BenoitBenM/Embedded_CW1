@@ -26,13 +26,9 @@ def on_message(client, userdata, msg):
     try:
         payload = msg.payload.decode()
         data = json.loads(payload)
-    except json.JSONDecodeError as e:
-        print(f"Invalid JSON on {topic}: {e}")
+    except:
+        print(f"Message: {payload}")
         return
-    except Exception as e:
-        print(f"Error decoding message on {topic}: {e}")
-        return
-
     # Handle cup detection messages
     cup_match = CUP_DETECTION_PATTERN.match(topic)
     if cup_match:

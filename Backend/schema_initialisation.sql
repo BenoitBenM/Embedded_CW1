@@ -9,14 +9,14 @@ CREATE TABLE IF NOT EXISTS User (
 
 CREATE TABLE IF NOT EXISTS Device (
     device_id       BIGINT PRIMARY KEY AUTO_INCREMENT,
-    user_id         BIGINT NOT NULL,
+    user_id         BIGINT,
     FOREIGN KEY (user_id) REFERENCES User(user_id)
 );
 
 
 CREATE TABLE IF NOT EXISTS TemperatureReadings (
     reading_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
-    user_id        BIGINT NOT NULL,
+    user_id        BIGINT,
     device_id      BIGINT NOT NULL,
     temperature    DECIMAL(5,2) NOT NULL,
     weight         DECIMAL(6,2) NOT NULL,

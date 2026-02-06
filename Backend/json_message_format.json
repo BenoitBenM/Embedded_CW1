@@ -1,0 +1,11 @@
+// for topic mugshot/DEVICE_ID/cup_detected
+{
+    "cup_detected": true,
+    "timestamp": YYYY-MM-DD HH:MM:SS.mmmmmm // (obtained using datetime.now() in python)
+}
+// for topic mugshot/DEVICE_ID/readings
+{
+    "temperature": 42.0,
+    "weight": 400,
+    "timestamp": YYYY-MM-DD HH:MM:SS.mmmmmm
+}

@@ -9,3 +9,9 @@
     "weight": 400,
     "timestamp": YYYY-MM-DD HH:MM:SS.mmmmmm
 }
+// for topic mugshot/DEVICE_ID/predictions
+{
+    "time_remaining": 10.1, // time in seconds
+    "target_temp": 38.0,
+    "timestamp": YYYY-MM-DD HH:MM:SS.mmmmmm
+}

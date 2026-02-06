@@ -34,8 +34,8 @@ CREATE TABLE User (
 
 ```sql
 CREATE TABLE Device (
-    device_id       BIGINT PRIMARY KEY AUTO_INCREMENT,
-    user_id         BIGINT NOT NULL,
+    device_id       BIGINT PRIMARY KEY NOT NULL,
+    user_id         BIGINT DEFAULT NULL,
     FOREIGN KEY (user_id) REFERENCES User(user_id)
 );
 ```
@@ -47,7 +47,6 @@ CREATE TABLE Device (
 
 - Reading ID
 - device ID
-- User ID
 - Temperature (floating point, celsius)
 - Weight (floating point)
 - Measured at (timestamp)
@@ -57,15 +56,13 @@ CREATE TABLE Device (
 ```sql
 CREATE TABLE TemperatureReadings (
     reading_id     BIGINT PRIMARY KEY AUTO_INCREMENT,
-    user_id        BIGINT NOT NULL,
     device_id      BIGINT NOT NULL,
     temperature    DECIMAL(5,2) NOT NULL,
     weight         DECIMAL(6,2) NOT NULL,
     measured_at    TIMESTAMP NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES User(user_id),
     FOREIGN KEY (device_id) REFERENCES Device(device_id)
 );
-CREATE INDEX idx_user_timestamp ON TemperatureReadings(user_id, measured_at);
+CREATE INDEX idx_user_timestamp ON TemperatureReadings(measured_at);
 ```
 
 ## User preferences
@@ -106,7 +103,6 @@ CREATE TABLE UserPreferences (
 ```sql
 CREATE TABLE UserUsageLogs (
     log_id      BIGINT PRIMARY KEY AUTO_INCREMENT,
-    user_id     BIGINT NOT NULL,
     device_id   BIGINT NOT NULL,
     action      ENUM('place_cup', 'pickup_cup') NOT NULL,
     happened_at TIMESTAMP NOT NULL,
@@ -115,5 +111,5 @@ CREATE TABLE UserUsageLogs (
 );
 
 -- Index for faster usage log queries
-CREATE INDEX idx_user_action_time ON UserUsageLogs(user_id, action, happened_at);
+CREATE INDEX idx_user_action_time ON UserUsageLogs(action, happened_at);
 ```

@@ -389,7 +389,6 @@ def handle_readings(device_id, data, client):
         print(f"Device {device_id}: Logged reading - {temperature}C, {weight}g")
         send_predicted_time(time_remaining, target_temp, timestamp, device_id, client)
         print(F"Estimated time remaining (s): " + str(time_remaining))
-        
 
 
 def main():

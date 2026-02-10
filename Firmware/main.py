@@ -1,6 +1,7 @@
 import LoadCell
 import TMP006
 import VL53L0X
+import oled
 import paho.mqtt.client as mqtt
 import json
 import time
@@ -26,6 +27,7 @@ prediction_data = None
 load_cell = LoadCell.LoadCell(bus_id=1, address=0x48, gain_index=5)
 temp_sensor = TMP006.TMP006(bus=1, address=0x40)
 distance_sensor = VL53L0X.VL53L0X(bus=1, address=0x29)
+oled_display = oled.OLED()
 
 # MQTT callbacks
 def on_connect(client, userdata, flags, rc):
@@ -127,11 +129,12 @@ def main():
         
         # Main loop - read and publish every 1 second
         while True:
+            time_left = 0
             while cup_detected():
-                print(datetime.now())
                 print("Cup detected")
                 av_weight = 0
                 av_temp = 0
+
                 for _ in range(5):  # Publish 5 times at 1-second intervals
                     with load_cell_lock:
                         try:
@@ -150,11 +153,24 @@ def main():
                     av_weight += weight
                     av_temp += obj_temp
                     time.sleep(0.4)
+                
                 publish_data(av_weight / 5, av_temp / 5)
                 publish_cup(detected=True)
-                print(read_time_left())
+
+                new_time_left = read_time_left()
+                if new_time_left == time_left:
+                    time_left = time_left - 1
+                else:
+                    time_left = new_time_left
+                print(f"Time left: {time_left} seconds")
+
+                oled_display.draw_lines([
+                    f"Temp: {av_temp / 5:.2f} C",
+                    f"Time Left: {time_left} s"
+                ])
             time.sleep(0.2)
             print("cup not detected")
+            oled_display.show_text("No cup detected")
             publish_cup(detected=False)
             
     except KeyboardInterrupt:

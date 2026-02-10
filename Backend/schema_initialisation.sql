@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS User (
 
 CREATE TABLE IF NOT EXISTS Device (
     device_id       BIGINT PRIMARY KEY AUTO_INCREMENT,
+    serial_number   VARCHAR(100) UNIQUE NOT NULL,
     user_id         BIGINT,
     FOREIGN KEY (user_id) REFERENCES User(user_id)
 );

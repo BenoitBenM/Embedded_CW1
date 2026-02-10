@@ -44,6 +44,15 @@ dependencies:
   # State management
   provider: ^6.1.2
 
+  # MQTT connectivity
+  mqtt_client: ^10.6.0
+
+  # UUID generation for MQTT request/response
+  uuid: ^4.5.1
+
+  # Persist login state locally
+  shared_preferences: ^2.3.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

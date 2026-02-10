@@ -1,4 +1,4 @@
-// for topic mugshot/DEVICE_ID/cup_detected
+// for topic mugshot/DEVICE_ID/cup_detections
 {
     "cup_detected": true,
     "timestamp": YYYY-MM-DD HH:MM:SS.mmmmmm // (obtained using datetime.now() in python)

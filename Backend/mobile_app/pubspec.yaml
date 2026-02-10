@@ -35,6 +35,15 @@ dependencies:
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.8
 
+  # Beautiful charts for temperature graph
+  fl_chart: ^0.69.0
+
+  # Google Fonts for professional typography
+  google_fonts: ^6.1.0
+
+  # State management
+  provider: ^6.1.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

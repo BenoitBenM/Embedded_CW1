@@ -20,8 +20,8 @@ tmp006_lock = Lock()
 vl53l0x_lock = Lock()
 prediction_lock = Lock()
 
-# Global variable to store prediction data
-prediction_data = None
+time_remaining = -1
+
 
 # Initialize sensors
 load_cell = LoadCell.LoadCell(bus_id=1, address=0x48, gain_index=5)
@@ -45,13 +45,12 @@ def on_publish(client, userdata, mid):
 
 def on_message(client, userdata, msg):
     """Handle incoming MQTT messages"""
-    global prediction_data
+    global time_remaining
     if msg.topic == f"mugshot/{DEVICE}/predictions":
         try:
             data = json.loads(msg.payload.decode())
-            with prediction_lock:
-                prediction_data = data
-            print(f"Received prediction: {data}")
+            time_remaining = data.get("time_remaining")
+            print(f"Received time_remaining: {time_remaining} seconds")
         except Exception as e:
             print(f"Error parsing prediction message: {e}")
 
@@ -112,8 +111,7 @@ def cup_detected():
 
 def read_time_left():
     """Read the latest prediction data from MQTT topic"""
-    with prediction_lock:
-        return prediction_data
+    return time_remaining
     
 
 def main():
@@ -129,7 +127,7 @@ def main():
         
         # Main loop - read and publish every 1 second
         while True:
-            time_left = 0
+            time_left = -1
             while cup_detected():
                 print("Cup detected")
                 av_weight = 0
@@ -157,17 +155,24 @@ def main():
                 publish_data(av_weight / 5, av_temp / 5)
                 publish_cup(detected=True)
 
-                new_time_left = read_time_left()
+                try:
+                    new_time_left = read_time_left()
+                except Exception as e:
+                    print(f"Error reading prediction data: {e}")
+                    new_time_left = time_left  # Keep previous value if error occurs
                 if new_time_left == time_left:
                     time_left = time_left - 1
                 else:
                     time_left = new_time_left
+                if time_left < 0:
+                    time_left = ((av_temp / 5) - 20)*50
                 print(f"Time left: {time_left} seconds")
 
                 oled_display.draw_lines([
-                    f"Temp: {av_temp / 5:.2f} C",
-                    f"Time Left: {time_left} s"
+                    f"Temp: {av_temp / 5:.1f} C",
+                    f"Time Left: {time_left:.0f} s"
                 ])
+
             time.sleep(0.2)
             print("cup not detected")
             oled_display.show_text("No cup detected")

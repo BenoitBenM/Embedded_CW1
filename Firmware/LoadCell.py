@@ -11,7 +11,7 @@ class LoadCell:
         self.bus = SMBus(bus_id)
         self.address = address
         self.offset = 0.0
-        self.scale_factor = 1.0
+        self.scale_factor = 3108571.428571
 
         # Gain settings and their corresponding LSB (Volts per bit)
         gains = [0x0000, 0x0200, 0x0400, 0x0600, 0x0800, 0x0A00]
@@ -44,6 +44,7 @@ class LoadCell:
     def tare(self):
         print("Taring")
         self.offset = self._read_adc()
+        print(f"Offset set to {self.offset:.6f} V")
         return self.offset
 
     def set_scale(self, known_weight):
@@ -52,10 +53,11 @@ class LoadCell:
         if reading == 0:
             raise ValueError("No voltage change detected")
         self.scale_factor = known_weight / reading
+        print(f"Scale factor set to {self.scale_factor:.6f} g/V")
         return self.scale_factor
 
     def get_weight(self):
-        return (self._read_adc() - self.offset) * self.scale_factor
+        return (self._read_adc()  * self.scale_factor) - self.offset
 
 
 if __name__ == "__main__":

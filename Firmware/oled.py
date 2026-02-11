@@ -33,6 +33,7 @@ class OLED:
         self.disp.display()
     
     def draw_lines(self, lines, x=0, y=0, line_height=10):
+        self.clear()
         for i, line in enumerate(lines):
             self.draw.text(
                 (x, y + i * line_height),
@@ -40,12 +41,20 @@ class OLED:
                 font=self.font,
                 fill=255
             )
+        self.disp.image(self.image)
+        self.disp.display()
 
 
 def main():
     oled = OLED()
     oled.show_text("Hello, World!")
     time.sleep(2)
+    oled.draw_lines([
+        f"Temp: {5 / 5:.2f} C",
+        f"Time Left: {10} s"
+    ])
+    time.sleep(2)
+
 
     for i in range(10, -1, -1):
         oled.show_text(f"Countdown: {i}")

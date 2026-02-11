@@ -65,12 +65,13 @@ client.on_publish = on_publish
 client.on_message = on_message
 client.on_disconnect = on_disconnect
 
-def publish_data(weight, obj_temp):
+def publish_data(weight, obj_temp, radius):
     """Publish combined sensor data to MQTT broker"""
     topic = f"mugshot/{DEVICE}/readings"
     payload = json.dumps({
         "temperature": round(obj_temp, 2),
         "weight": round(weight, 3),
+        "cup_radius": round(radius, 2),
         "timestamp": datetime.now().isoformat()
     })
     client.publish(topic, payload)
@@ -107,7 +108,7 @@ def cup_detected():
             print(f"Error reading LoadCell for cup detection: {e}")
             return False
     
-    return (30 < distance < 150) or weight > 50
+    return (30 < distance < 150) and (weight > 100)
 
 def read_time_left():
     """Read the latest prediction data from MQTT topic"""
@@ -131,28 +132,43 @@ def main():
             while cup_detected():
                 print("Cup detected")
                 av_weight = 0
+                prev_weight = 0
                 av_temp = 0
+                prev_temp = 0
+                av_radius = 0
+                prev_radius = 0
 
-                for _ in range(5):  # Publish 5 times at 1-second intervals
+                for _ in range(10):  # Publish 5 times at 1-second intervals
                     with load_cell_lock:
                         try:
                             weight = load_cell.get_weight()
                             print(f"Weight: {weight:.3f} g")
                         except Exception as e:
                             print(f"Error reading LoadCell: {e}")
-                            weight = None
+                            weight = prev_weight
                     with tmp006_lock:
                         try:
                             obj_temp = temp_sensor.read_object_temperature()
                             print(f"Object Temperature: {obj_temp:.2f} °C")
                         except Exception as e:
                             print(f"Error reading TMP006: {e}")
-                            obj_temp = None
+                            obj_temp = prev_temp
+                    with vl53l0x_lock:
+                        try:
+                            cup_radius = 75 - distance_sensor.read_distance()
+                            print(f"Distance: {cup_radius} mm")
+                        except Exception as e:
+                            print(f"Error reading VL53L0X: {e}")
+                            cup_radius = prev_radius
                     av_weight += weight
                     av_temp += obj_temp
-                    time.sleep(0.4)
+                    av_radius += cup_radius
+                    time.sleep(0.2)
                 
-                publish_data(av_weight / 5, av_temp / 5)
+                prev_temp = av_temp / 10
+                prev_weight = av_weight / 10
+                prev_radius = av_radius / 10
+                publish_data(prev_weight, prev_temp, prev_radius)
                 publish_cup(detected=True)
 
                 try:
@@ -165,15 +181,16 @@ def main():
                 else:
                     time_left = new_time_left
                 if time_left < 0:
-                    time_left = ((av_temp / 5) - 20)*50
+                    time_left = 0
                 print(f"Time left: {time_left} seconds")
 
                 oled_display.draw_lines([
-                    f"Temp: {av_temp / 5:.1f} C",
-                    f"Time Left: {time_left:.0f} s"
+                    f"Temp: {prev_temp:.1f}C",
+                    f"Weight: {prev_weight:.0f}g",
+                    f"Time Left: {time_left//60:.0f}:{time_left%60:.0f}"
                 ])
 
-            time.sleep(0.2)
+            time.sleep(1)
             print("cup not detected")
             oled_display.show_text("No cup detected")
             publish_cup(detected=False)

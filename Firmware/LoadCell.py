@@ -10,8 +10,8 @@ class LoadCell:
         """
         self.bus = SMBus(bus_id)
         self.address = address
-        self.offset = 0.0
-        self.scale_factor = 3108571.428571
+        self.offset = -128
+        self.scale_factor = 2720000.000000
 
         # Gain settings and their corresponding LSB (Volts per bit)
         gains = [0x0000, 0x0200, 0x0400, 0x0600, 0x0800, 0x0A00]

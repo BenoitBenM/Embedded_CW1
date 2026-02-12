@@ -26,23 +26,44 @@ class OLED:
         self.disp.image(self.image)
         self.disp.display()
 
-    def show_text(self, text, x=0, y=0):
+    def show_text(self, text, scale=2):
         self.clear()
-        self.draw.text((x, y), text, font=self.font, fill=255)
-        self.disp.image(self.image)
+
+        # Create small temporary image
+        temp = Image.new('1', (self.WIDTH // scale, self.HEIGHT // scale))
+        temp_draw = ImageDraw.Draw(temp)
+        temp_draw.text((0, 0), text, font=self.font, fill=255)
+
+        # Scale it up
+        scaled = temp.resize((self.WIDTH, self.HEIGHT), Image.NEAREST)
+
+        self.disp.image(scaled)
         self.disp.display()
+
     
-    def draw_lines(self, lines, x=0, y=0, line_height=10):
-        self.clear()
+    def draw_lines(self, lines, scale=2, x=0, y=0, line_height=10):
+        # Create small temporary image
+        temp_width = self.WIDTH // scale
+        temp_height = self.HEIGHT // scale
+
+        temp = Image.new('1', (temp_width, temp_height))
+        temp_draw = ImageDraw.Draw(temp)
+
+        # Draw lines on small image
         for i, line in enumerate(lines):
-            self.draw.text(
+            temp_draw.text(
                 (x, y + i * line_height),
                 line,
                 font=self.font,
                 fill=255
             )
-        self.disp.image(self.image)
+
+        # Scale up
+        scaled = temp.resize((self.WIDTH, self.HEIGHT), Image.NEAREST)
+
+        self.disp.image(scaled)
         self.disp.display()
+
 
 
 def main():

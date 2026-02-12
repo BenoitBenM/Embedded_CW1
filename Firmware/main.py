@@ -21,6 +21,9 @@ vl53l0x_lock = Lock()
 prediction_lock = Lock()
 
 time_remaining = -1
+mqtt_connected = False
+PERFECT_TEMP = 50.0  # target temp reference
+COOLING_FACTOR = 60  # seconds per degree difference
 
 
 # Initialize sensors
@@ -31,13 +34,15 @@ oled_display = oled.OLED()
 
 # MQTT callbacks
 def on_connect(client, userdata, flags, rc):
+    global mqtt_connected
     if rc == 0:
+        mqtt_connected = True
         print(f"Connected to MQTT broker at {MQTT_BROKER}")
-        # Subscribe to predictions topic
         topic = f"mugshot/{DEVICE}/predictions"
         client.subscribe(topic)
         print(f"Subscribed to {topic}")
     else:
+        mqtt_connected = False
         print(f"Failed to connect, return code {rc}")
 
 def on_publish(client, userdata, mid):
@@ -55,8 +60,10 @@ def on_message(client, userdata, msg):
             print(f"Error parsing prediction message: {e}")
 
 def on_disconnect(client, userdata, rc):
-    if rc != 0:
-        print(f"Unexpected disconnection. Return code: {rc}")
+    global mqtt_connected
+    mqtt_connected = False
+    print(f"Disconnected from MQTT (rc={rc})")
+
 
 # Create MQTT client
 client = mqtt.Client()
@@ -108,7 +115,7 @@ def cup_detected():
             print(f"Error reading LoadCell for cup detection: {e}")
             return False
     
-    return (30 < distance < 150) and (weight > 100)
+    return (30 < distance < 150) or (weight > 100)
 
 def read_time_left():
     """Read the latest prediction data from MQTT topic"""
@@ -116,96 +123,111 @@ def read_time_left():
     
 
 def main():
-    print(f"Connecting to MQTT broker at {MQTT_BROKER}:{MQTT_PORT}")
-    
-    try:
-        # Connect to MQTT broker
-        client.connect(MQTT_BROKER, MQTT_PORT, 60)
-        client.loop_start()
-        
-        # Wait for connection
-        time.sleep(2)
-        
-        # Main loop - read and publish every 1 second
-        while True:
-            time_left = -1
-            while cup_detected():
-                print("Cup detected")
-                av_weight = 0
-                prev_weight = 0
-                av_temp = 0
-                prev_temp = 0
-                av_radius = 0
-                prev_radius = 0
+    global mqtt_connected
 
-                for _ in range(10):  # Publish 5 times at 1-second intervals
+    print(f"Starting system...")
+
+    client.loop_start()
+
+    last_reconnect_attempt = 0
+    reconnect_interval = 5  # seconds
+
+    try:
+        while True:
+
+            # Attempt reconnect if not connected
+            if not mqtt_connected:
+                now = time.time()
+                if now - last_reconnect_attempt > reconnect_interval:
+                    try:
+                        print("Attempting MQTT connection...")
+                        client.connect(MQTT_BROKER, MQTT_PORT, 60)
+                    except Exception:
+                        print("MQTT connection failed. Running offline.")
+                    last_reconnect_attempt = now
+
+            if cup_detected():
+                print("Cup detected")
+
+                av_weight = 0
+                av_temp = 0
+                av_radius = 0
+
+                for _ in range(10):
                     with load_cell_lock:
                         try:
                             weight = load_cell.get_weight()
-                            print(f"Weight: {weight:.3f} g")
-                        except Exception as e:
-                            print(f"Error reading LoadCell: {e}")
-                            weight = prev_weight
+                        except Exception:
+                            weight = 0
+
                     with tmp006_lock:
                         try:
-                            obj_temp = temp_sensor.read_object_temperature()
-                            print(f"Object Temperature: {obj_temp:.2f} °C")
-                        except Exception as e:
-                            print(f"Error reading TMP006: {e}")
-                            obj_temp = prev_temp
+                            obj_temp = temp_sensor.read_liquid_temp()
+                        except Exception:
+                            obj_temp = 0
+
                     with vl53l0x_lock:
                         try:
                             cup_radius = 75 - distance_sensor.read_distance()
-                            print(f"Distance: {cup_radius} mm")
-                        except Exception as e:
-                            print(f"Error reading VL53L0X: {e}")
-                            cup_radius = prev_radius
+                        except Exception:
+                            cup_radius = 0
+
                     av_weight += weight
                     av_temp += obj_temp
                     av_radius += cup_radius
-                    time.sleep(0.2)
-                
-                prev_temp = av_temp / 10
-                prev_weight = av_weight / 10
-                prev_radius = av_radius / 10
-                publish_data(prev_weight, prev_temp, prev_radius)
-                publish_cup(detected=True)
 
-                try:
-                    new_time_left = read_time_left()
-                except Exception as e:
-                    print(f"Error reading prediction data: {e}")
-                    new_time_left = time_left  # Keep previous value if error occurs
-                if new_time_left == time_left:
-                    time_left = time_left - 1
+                    time.sleep(0.2)
+
+                avg_weight = av_weight / 10
+                avg_temp = av_temp / 10
+                avg_radius = av_radius / 10
+
+                # ONLINE MODE
+                if mqtt_connected:
+                    publish_data(avg_weight, avg_temp, avg_radius)
+                    time_left = read_time_left()
+                    if time_left is None:
+                        time_left = 0
+
+                # OFFLINE MODE
                 else:
-                    time_left = new_time_left
-                if time_left < 0:
-                    time_left = 0
+                    # cooling estimate
+                    print("Running in offline")
+                    temp_diff = max(0, avg_temp - PERFECT_TEMP)
+                    time_left = int(temp_diff * COOLING_FACTOR)
+
                 print(f"Time left: {time_left} seconds")
 
+                if time_left <= 0:
+                    oled_display.show_text("Ready")
+                
+                else:
+                    oled_display.draw_lines([
+                        f"Temp: {avg_temp:.0f}C",
+                        f"Time Left:",
+                        f"{time_left//60}:{time_left%60:02}"
+                    ])
+
+            else:
+                print("No cup detected")
                 oled_display.draw_lines([
-                    f"Temp: {prev_temp:.1f}C",
-                    f"Weight: {prev_weight:.0f}g",
-                    f"Time Left: {time_left//60:.0f}:{time_left%60:.0f}"
-                ])
+                        f"No cup",
+                        f"detected"
+                    ])
+
 
             time.sleep(1)
-            print("cup not detected")
-            oled_display.show_text("No cup detected")
-            publish_cup(detected=False)
-            
+
     except KeyboardInterrupt:
-        print("\nStopping...")
-    except Exception as e:
-        print(f"Error: {e}")
+        print("Stopping...")
+
     finally:
-        # Cleanup
         client.loop_stop()
         client.disconnect()
         temp_sensor.close()
         distance_sensor.close()
-        print("Disconnected and cleaned up")
+        print("Clean shutdown")
+
 
 if __name__ == "__main__":
     main() 

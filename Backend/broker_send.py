@@ -1,15 +1,20 @@
 # mqtt_sender.py
 import paho.mqtt.client as mqtt
-
-BROKER_IP = "localhost"
-TOPIC = "mugshot/2/1/"
+from datetime import datetime
+import json
+BROKER_IP = "45.55.48.229"
+TOPIC = "mugshot/000001/readings"
 
 client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.connect(BROKER_IP, 1883, 60)
 
-print("Type and send a message to the broker")
+readings = {
+    "temperature": 65.2,
+    "cup_radius":3.2,
+    "weight": 400,
+    "timestamp": datetime.now().isoformat()
+}
+msg = json.dumps(readings)
 
-while True:
-    msg = input("Message: ")
-    client.publish(TOPIC, msg)
-    print("Sent!")
+client.publish(TOPIC, msg)
+print("Sent!")

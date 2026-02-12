@@ -195,6 +195,16 @@ class DBWrapper:
             (serial_number,)
         )
         return my_cursor.fetchone()
+    
+    def get_serial_by_device(self, device_id):
+        my_cursor = self.db.cursor()
+        my_cursor.execute(
+            "SELECT serial_number FROM Device WHERE device_id = %s",
+            (device_id,)
+        )
+        result = my_cursor.fetchone()
+        return result[0] if result else None
+
 
     def link_device_to_user(self, device_id, user_id):
         my_cursor = self.db.cursor()

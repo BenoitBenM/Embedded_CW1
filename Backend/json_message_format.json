@@ -6,6 +6,7 @@
 // for topic mugshot/DEVICE_ID/readings
 {
     "temperature": 42.0,
+    "cup_radius":32,
     "weight": 400,
     "timestamp": YYYY-MM-DD HH:MM:SS.mmmmmm
 }

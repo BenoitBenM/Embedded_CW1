@@ -86,6 +86,14 @@ class TMP006:
         t_obj = term ** 0.25
 
         return t_obj - 273.15
+    
+    def read_liquid_temp(self):
+        obj_temp = self.read_object_temperature()
+        die_temp = self.read_die_temperature()
+        if obj_temp <= die_temp:
+            return obj_temp
+        else:
+            return (obj_temp - die_temp)*3 + die_temp
 
 def main():
     sensor = TMP006()
@@ -94,7 +102,8 @@ def main():
         while True:
             die = sensor.read_die_temperature()
             obj = sensor.read_object_temperature()
-            print(f"Die: {die:.2f} °C | Object: {obj:.2f} °C")
+            liquid = sensor.read_liquid_temp()
+            print(f"Die: {die:.2f} °C | Object: {obj:.2f} °C | Liquid: {liquid:.2f} °C")
             time.sleep(0.1)
 
     except KeyboardInterrupt:

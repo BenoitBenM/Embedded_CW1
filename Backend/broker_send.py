@@ -9,7 +9,7 @@ client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.connect(BROKER_IP, 1883, 60)
 
 readings = {
-    "temperature": 43,
+    "temperature": 40,
     "cup_radius":36,
     "weight": 500,
     "timestamp": datetime.now().isoformat()

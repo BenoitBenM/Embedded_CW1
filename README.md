@@ -29,10 +29,10 @@
 ### Mobile Application
 - **Flutter App** - Cross-platform mobile interface
 - Real-time temperature graphs and countdown timers
-- Push notifications when target temperature is reached
+- Push notifications when the target temperature is reached
 - User settings (target temperature, mug weight)
 
-## 🔧 How It Works
+## How It Works
 
 1. **Cup Detection**: Load cell and ToF sensor detect when a cup is placed on the device and whether it is full or empty for calibration
 2. **Temperature Monitoring**: TMP006 measures drink temperature every 5 seconds via infrared
@@ -45,7 +45,7 @@
 6. **Mobile Updates**: App polls database every ~5 seconds for live temperature graphs
 7. **Notification**: User receives push notification when the drink reaches their perfect temperature
 
-## 📊 Key Features
+## Key Features
 
 - ✅ **Smart Cup Detection** - Automatic start when cup is placed
 - ✅ **Non-Contact Temperature Sensing** - Accurate IR thermopile measurement
@@ -53,3 +53,15 @@
 - ✅ **Real-Time Visualization** - Live temperature graphs with countdown
 - ✅ **Custom Target Temps** - User-configurable for hot and cold drinks
 - ✅ **Push Notifications** - Never miss the perfect sip
+
+
+## Physical design notes:
+
+- Fully custom-designed and printed in PLA
+- Designed to accommodate different cup sizes while naturally letting them fit in the center of the plate
+- Thermopile mounted to avoid steam (not directly above the cup) and to only pick up the mug's temperature (high enough/low enough)
+- Discrete holes and plates to hide cables and screws
+- Easy to disassemble. 
+
+
+

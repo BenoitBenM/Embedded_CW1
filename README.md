@@ -1,13 +1,13 @@
-# Embedded CW Website
-
-## About
-
-This repository contains the embedded coursework website.
+# Embedded Systems Coursework
 
 ## Website
 
-Visit the live website: [Embedded CW Website](https://benoitbenm.github.io/Embedded_CW_Website/)
+Visit the live website: [Mug'sHot Website](https://benoitbenm.github.io/Embedded_CW_Website/)
 
-## Links
+## System overview
 
-- **Website URL**: https://benoitbenm.github.io/Embedded_CW_Website/
+### Design
+
+### App 
+
+### Sensors

@@ -53,6 +53,8 @@
 - ✅ **Real-Time Visualization** - Live temperature graphs with countdown
 - ✅ **Custom Target Temps** - User-configurable for hot and cold drinks
 - ✅ **Push Notifications** - Never miss the perfect sip
+- ✅ **Offline usage** - Even offline, the device will display temperature and an estimated wait time
+
 
 
 ## Physical design notes:

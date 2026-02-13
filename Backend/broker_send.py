@@ -9,9 +9,9 @@ client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
 client.connect(BROKER_IP, 1883, 60)
 
 readings = {
-    "temperature": 65.2,
-    "cup_radius":3.2,
-    "weight": 400,
+    "temperature": 43,
+    "cup_radius":36,
+    "weight": 500,
     "timestamp": datetime.now().isoformat()
 }
 msg = json.dumps(readings)

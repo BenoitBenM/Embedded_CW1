@@ -321,13 +321,14 @@ def coffee_cool_time_physics(
     target_temp_c,
     initial_temp_c,
     cup_radius_mm,
-    room_temp_c=20.0,
-    h=10.0                  # W/(m^2*K), still air
+    room_temp_c=22.0,
+    h=26                  # W/(m^2*K), still air
 ):
     """
     Estimate cooling time using Newton's law of cooling with physical parameters.
     """
-    surface_area_m2 = 0.03
+    height = (mass_kg / 1000) / (math.pi * ((cup_radius_mm/1000) ** 2))
+    surface_area_m2 = math.pi * ((cup_radius_mm / 1000) ** 2) + 2 * math.pi * height * (cup_radius_mm / 1000)
     c = 4186  # J/(kg*K) for water
 
     if target_temp_c < room_temp_c:
@@ -339,6 +340,8 @@ def coffee_cool_time_physics(
     denominator = target_temp_c - room_temp_c
 
     time_seconds = (1 / k) * math.log(numerator / denominator)
+    if time_seconds < 0:
+        return 0
     return int(time_seconds)
 
 

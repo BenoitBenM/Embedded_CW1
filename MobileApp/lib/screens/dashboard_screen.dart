@@ -30,6 +30,7 @@ class _DashboardScreenState extends State<DashboardScreen>
   final MqttService _mqtt = MqttService();
   final NotificationService _notifications = NotificationService();
   bool _drinkReadyNotified = false;
+  bool _hasBeenAboveTarget = false;
 
   double currentTemp = 0.0;
   double currentWeight = 0.0;
@@ -98,7 +99,15 @@ class _DashboardScreenState extends State<DashboardScreen>
         if (!isCupDetected) {
           isCupDetected = true;
         }
+        if (currentTemp > targetTemp) {
+          _hasBeenAboveTarget = true;
+        }
       });
+      // Only notify once the drink has cooled from above target to at/below target
+      if (_hasBeenAboveTarget && currentTemp <= targetTemp && currentTemp > 0 && !_drinkReadyNotified) {
+        _drinkReadyNotified = true;
+        _notifications.showDrinkReady();
+      }
       _cupTimeoutTimer?.cancel();
       _cupTimeoutTimer = Timer(const Duration(seconds: 10), () {
         if (!mounted) return;
@@ -108,6 +117,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           predictionTargetTemp = null;
         });
         _drinkReadyNotified = false;
+        _hasBeenAboveTarget = false;
         _stopCountdown();
       });
     });
@@ -128,10 +138,6 @@ class _DashboardScreenState extends State<DashboardScreen>
       if (!mounted) return;
       if (timeRemaining != null && timeRemaining! > 0) {
         setState(() { timeRemaining = timeRemaining! - 1; });
-        if (timeRemaining != null && timeRemaining! <= 0 && !_drinkReadyNotified) {
-          _drinkReadyNotified = true;
-          _notifications.showDrinkReady();
-        }
       } else {
         _countdownTimer?.cancel();
       }
@@ -201,7 +207,7 @@ class _DashboardScreenState extends State<DashboardScreen>
               // State-based content
               if (!isCupDetected)
                 _buildNoCupState()
-              else if (hasData && timeRemaining != null && timeRemaining! <= 0) ...[
+              else if (hasData && _hasBeenAboveTarget && currentTemp <= targetTemp && currentTemp > 0) ...[
                 _buildReadyState(),
               ] else ...[
                 _buildMonitoringState(hasData, minutes, seconds),

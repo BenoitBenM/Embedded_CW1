@@ -1,6 +1,7 @@
 import paho.mqtt.client as mqtt
 import json
 import re
+from collections import deque
 from datetime import datetime
 import database_wrapper
 import time
@@ -13,6 +14,10 @@ db = database_wrapper.DBWrapper()
 
 # Track last prediction time per device for throttling (max once per 60s)
 last_prediction_time = {}
+
+# Rolling averages for weight and cup_radius per device (smooths load cell jitter)
+SENSOR_AVG_WINDOW = 10
+device_sensor_buffers = {}  # device_id -> {"weight": deque, "cup_radius": deque}
 
 # Regex patterns — capture group matches the serial number (alphanumeric)
 CUP_DETECTION_PATTERN = re.compile(r"mugshot/([^/]+)/cup_detection")
@@ -322,7 +327,7 @@ def coffee_cool_time_physics(
     initial_temp_c,
     cup_radius_mm,
     room_temp_c=22.0,
-    h=26                  # W/(m^2*K), still air
+    h=28                  # W/(m^2*K), still air
 ):
     """
     Estimate cooling time using Newton's law of cooling with physical parameters.
@@ -362,13 +367,29 @@ def handle_readings(device_id, data, client):
     weight = data.get("weight")
     timestamp = data.get("timestamp")
     cup_radius = data.get("cup_radius")
+
+    # Update rolling average buffers for this device
+    if device_id not in device_sensor_buffers:
+        device_sensor_buffers[device_id] = {
+            "weight": deque(maxlen=SENSOR_AVG_WINDOW),
+            "cup_radius": deque(maxlen=SENSOR_AVG_WINDOW),
+        }
+    buf = device_sensor_buffers[device_id]
+    if weight is not None:
+        buf["weight"].append(weight)
+    if cup_radius is not None:
+        buf["cup_radius"].append(cup_radius)
+
+    avg_weight = sum(buf["weight"]) / len(buf["weight"]) if buf["weight"] else weight
+    avg_radius = sum(buf["cup_radius"]) / len(buf["cup_radius"]) if buf["cup_radius"] else cup_radius
+
     user_id = db.get_user_from_device_id(device_id)
     prefs = db.get_user_preferences(user_id)
     if prefs:
         target_temp = prefs['target_temp']
         cup_weight = prefs['cup_weight']
-        liquid_weight = weight - cup_weight
-        time_remaining = coffee_cool_time_physics(liquid_weight / 1000, target_temp, temperature, cup_radius)
+        liquid_weight = avg_weight - cup_weight
+        time_remaining = coffee_cool_time_physics(liquid_weight / 1000, target_temp, temperature, avg_radius)
 
         if temperature is None or weight is None:
             print(f"Device {device_id}: Missing temperature or weight field")

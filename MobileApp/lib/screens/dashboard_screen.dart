@@ -107,9 +107,13 @@ class _DashboardScreenState extends State<DashboardScreen>
       if (_hasBeenAboveTarget && currentTemp <= targetTemp && currentTemp > 0 && !_drinkReadyNotified) {
         _drinkReadyNotified = true;
         _notifications.showDrinkReady();
+        setState(() {
+          temperatureData.clear();
+          _dataPointIndex = 0;
+        });
       }
       _cupTimeoutTimer?.cancel();
-      _cupTimeoutTimer = Timer(const Duration(seconds: 10), () {
+      _cupTimeoutTimer = Timer(const Duration(seconds: 60), () {
         if (!mounted) return;
         setState(() {
           isCupDetected = false;

@@ -1,4 +1,4 @@
-# Website
+# Website and Video
 
 - Visit the live website: [Mug'sHot Website](https://benoitbenm.github.io/Embedded_CW_Website/) 
 - Whatch the video on youtube (HD + subtitles available): [Alternative ytb link](https://www.youtube.com/watch?v=a-8a_gUIr0M&feature=youtu.be)

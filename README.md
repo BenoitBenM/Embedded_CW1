@@ -1,7 +1,7 @@
 # Website and Video
 
 - Visit the live website: [Mug'sHot Website](https://benoitbenm.github.io/Embedded_CW_Website/) 
-- Watch the video on youtube (HD + subtitles available): [Alternative ytb link](https://www.youtube.com/watch?v=a-8a_gUIr0M&feature=youtu.be)
+- Watch the video on YouTube (HD + subtitles available): [Alternative ytb link](https://www.youtube.com/watch?v=a-8a_gUIr0M&feature=youtu.be)
 
 -- lower resolution version on website due to music copyrights --
 
@@ -37,13 +37,13 @@
 1. **Cup Detection**: Load cell and ToF sensor detect when a cup is placed on the device and whether it is full or empty for calibration
 2. **Temperature Monitoring**: TMP006 measures drink temperature every 5 seconds via infrared
 3. **Data Transmission**: Raspberry Pi sends sensor data to the cloud via MQTT broker
-4. **Temperature Prediction**: Backend uses **Newton's Law of Cooling** to predict when drink will reach target temperature:
+4. **Temperature Prediction**: Backend uses **Newton's Law of Cooling** to predict when the drink will reach target temperature:
    ```
    T(t) = T_ambient + (T_initial - T_ambient) × e^(-kt)
    where k = hA/mc (heat transfer coefficient)
    ```
-6. **Mobile Updates**: App polls database every ~5 seconds for live temperature graphs
-7. **Notification**: User receives push notification when the drink reaches their perfect temperature
+5. **Mobile Updates**: App polls database every ~5 seconds for live temperature graphs
+6. **Notification**: User receives push notification when the drink reaches their perfect temperature
 
 ## Key Features
 

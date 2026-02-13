@@ -8,7 +8,7 @@ Note that you will need a mysql database to be installed with the same schema as
 
 ## MQTT
 
-A VM on the cloud is used to host the broker to ensure that our product has its own private broker managed only by us. the topic used for all communication starts with "mugshot". There is a separate topic for each device (to ensure that each of the pis used in production have their own channel to send messages through). MQTT is also used for user authorisation, which ensures that passwords are kept private using hashing. The channel for each MugsHot device is primarily used by the device itself to send sensor data, although the backend also uses it to send predictions back to the device.
+A VM on the cloud is used to host the broker to ensure that our product has its own private broker managed only by us. The topic used for all communication starts with "mugshot". There is a separate topic for each device (to ensure that each of the pis used in production have their own channel to send messages through). The backend uses MQTT for user authorisation, passwords are hashed during to ensure that they remain private and to protect users from hackers. The channel for each MugsHot device is primarily used by the device itself to send sensor data, although the backend also uses it to send predictions back to the device.
 
 Manual testing of sending information to the backend and seeing how it is processed can be done using the Misc/broker_test_send.py file.
 

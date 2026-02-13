@@ -2,7 +2,7 @@
 
 This folder contains the firmware for the Mug's Hot device. It reads sensors, communicates with the backend over MQTT, updates the OLED display, and handles any on-device logic used by the system.
 
-## How To  Run
+## How To Run
 
 On the Raspberry Pi run
 
@@ -55,6 +55,6 @@ systemctl status mugshot.service
 - main.py: entry point for the firmware application.
 - LoadCell.py: custom I2C library to interface with the load cell through an ADS1115.
 - TMP006.py: custom I2C library for reading the temperature data
-- VL53L0X.py custom I2C library for detecting the presence of the cup and its radius
+- VL53L0X.py: custom I2C library for detecting the presence of the cup and its radius
 - oled.py: wrapper script to allow for text to be sent to the screen.
-- oled-custom.py: attempt at writing a custom oled I2C library but can only ouput numbers as 7 segment displays.
+- oled-custom.py: attempt at writing a custom oled I2C library but can only output numbers as 7 segment displays.

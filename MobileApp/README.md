@@ -1,6 +1,6 @@
 # Mobile application
 
-The mobile application for MugsHot uses the flutter framework, which primarly uses dart as the programming language of the framework.
+The mobile application for MugsHot uses the flutter framework, which primarily uses dart as the programming language of the framework.
 
 The key programming source files are found in lib/
 

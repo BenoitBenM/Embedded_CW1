@@ -7,9 +7,9 @@
 
 # Mug'sHot - System Overview
 
-<img width="363" height="490" alt="image" src="https://github.com/user-attachments/assets/9b80de97-279c-444c-8818-20b8e205dde3" />
+<img width="300" height="400" alt="image" src="https://github.com/user-attachments/assets/9b80de97-279c-444c-8818-20b8e205dde3" />
 
-<img width="500" height="300" alt="image" src="https://github.com/user-attachments/assets/133b0bab-3aa2-48d3-8c45-c8674b31ed77" />
+<img width="320" height="300" alt="image" src="https://github.com/user-attachments/assets/133b0bab-3aa2-48d3-8c45-c8674b31ed77" />
 
 ## 🎯 Project Description
 **Mug'sHot** is a smart beverage temperature monitoring system that notifies users when their drink reaches the perfect temperature. The device uses advanced sensors and predictive algorithms to ensure you never burn your tongue or let your coffee go cold again.

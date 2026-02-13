@@ -38,18 +38,3 @@ CREATE TABLE IF NOT EXISTS UserPreferences (
     temperature_unit    ENUM('C','F') DEFAULT 'C',
     FOREIGN KEY (user_id) REFERENCES User(user_id)
 );
-
-
-
-CREATE TABLE IF NOT EXISTS UserUsageLogs (
-    log_id      BIGINT PRIMARY KEY AUTO_INCREMENT,
-    user_id     BIGINT NOT NULL,
-    device_id   BIGINT NOT NULL,
-    action      ENUM('place_cup', 'pickup_cup') NOT NULL,
-    happened_at TIMESTAMP NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES User(user_id),
-    FOREIGN KEY (device_id) REFERENCES Device(device_id)
-);
-
-
-#CREATE INDEX idx_user_action_time ON UserUsageLogs(user_id, action, happened_at);

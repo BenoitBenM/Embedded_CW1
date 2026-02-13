@@ -18,7 +18,6 @@ class OLED:
         self.image = Image.new('1', (self.WIDTH, self.HEIGHT))
         self.draw = ImageDraw.Draw(self.image)
 
-        # Load font
         self.font = ImageFont.load_default()
 
     def clear(self):
@@ -29,7 +28,6 @@ class OLED:
     def show_text(self, text, scale=2):
         self.clear()
 
-        # Create small temporary image
         temp = Image.new('1', (self.WIDTH // scale, self.HEIGHT // scale))
         temp_draw = ImageDraw.Draw(temp)
         temp_draw.text((0, 0), text, font=self.font, fill=255)
@@ -42,7 +40,6 @@ class OLED:
 
     
     def draw_lines(self, lines, scale=2, x=0, y=0, line_height=10):
-        # Create small temporary image
         temp_width = self.WIDTH // scale
         temp_height = self.HEIGHT // scale
 

@@ -25,7 +25,6 @@ class VL53L0X:
     def start_single_ranging(self):
         self.write_byte(self.SYSRANGE_START, 0x01)
 
-    # add mutex
     def read_distance(self):
         self.start_single_ranging()
         
@@ -36,7 +35,6 @@ class VL53L0X:
                 break
             time.sleep(0.01)
 
-        # Distance is stored at RESULT_RANGE_STATUS + 10
         distance = self.read_word(self.RESULT_RANGE_STATUS + 10)
 
         # Clear interrupt

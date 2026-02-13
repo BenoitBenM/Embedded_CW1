@@ -23,7 +23,6 @@ class LoadCell:
         # Config bits: Operational Status + Differential AIN0-AIN1 + Gain + Mode + Data Rate + Comp
         self.base_config = 0x8000 | 0x0000 | self.gain_bits | 0x0100 | data_rate | 0x0003
 
-    # add a mutex here
     def _read_adc(self):
         # Trigger conversion
         self.bus.write_i2c_block_data(

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 # MQTT Configuration
 MQTT_BROKER = "45.55.48.229"
 MQTT_PORT = 1883
-USER = "1"  # Change this to your user ID
+# USER = "1"  # Change this to your user ID
 DEVICE = "000001"  # Change this to your device ID
 
 # Thread-safe locks for sensor access

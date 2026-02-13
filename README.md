@@ -54,6 +54,8 @@
 - ✅ **Custom Target Temps** - User-configurable for hot and cold drinks
 - ✅ **Push Notifications** - Never miss the perfect sip
 - ✅ **Offline usage** - Even offline, the device will display temperature and an estimated wait time
+- ✅ **Scaling** - Fully functional accounts system. Ability to add numerous separate devices and scale. 
+
 
 
 

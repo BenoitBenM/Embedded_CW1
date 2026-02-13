@@ -6,7 +6,7 @@ import paho.mqtt.client as mqtt
 import json
 import time
 from threading import Lock
-from datetime import datetime
+from datetime import datetime, timedelta
 
 # MQTT Configuration
 MQTT_BROKER = "45.55.48.229"
@@ -120,6 +120,12 @@ def cup_detected():
 def read_time_left():
     """Read the latest prediction data from MQTT topic"""
     return time_remaining
+
+
+def format_ready_time(seconds_left):
+    """Return local time string for when the drink will be ready."""
+    ready_at = datetime.now() + timedelta(seconds=max(0, seconds_left))
+    return ready_at.strftime("%H:%M")
     
 
 def main():
@@ -202,10 +208,12 @@ def main():
                     oled_display.show_text("Ready")
                 
                 else:
+                    ready_at = format_ready_time(time_left)
                     oled_display.draw_lines([
                         f"Temp: {avg_temp:.0f}C",
-                        f"Time Left:",
-                        f"{time_left//60}:{time_left%60:02}"
+                        #f"Left: {time_left//60}:{time_left%60:02}",
+                        f"Ready at:",
+                        f"{ready_at}"
                     ])
 
             else:

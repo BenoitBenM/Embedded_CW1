@@ -93,7 +93,7 @@ class TMP006:
         if obj_temp <= die_temp:
             return obj_temp
         else:
-            return (obj_temp - die_temp)*3 + die_temp
+            return (obj_temp - die_temp)*2.947 + die_temp
 
 def main():
     sensor = TMP006()

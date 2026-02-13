@@ -142,30 +142,6 @@ class DBWrapper:
         )
         self.db.commit()
 
-        
-    def log_user_usage(self, user_id, device_id, action, happened_at):
-        if action == 'place_cup' or action == 'pickup_cup':
-            my_cursor = self.db.cursor()
-            my_cursor.execute(
-                "INSERT INTO UserUsageLogs (user_id, device_id, action, happened_at) VALUES (%s, %s, %s, %s)",
-                (user_id, device_id, action, happened_at)
-            )
-            self.db.commit()
-
-            for x in my_cursor:
-                print(x)
-
-    def get_user_logs(self, user_id):
-        my_cursor = self.db.cursor()
-
-        my_cursor.execute(
-            "SELECT * FROM UserUsageLogs WHERE user_id=%s",
-            (user_id,)
-        )
-
-        for x in my_cursor:
-            print(x)
-
     def device_exists(self, device_id):
         my_cursor = self.db.cursor()
         my_cursor.execute(

@@ -44,7 +44,7 @@ def publish_auth_response(client, request_id, response_data):
 
 
 def resolve_device(serial):
-    """Look up device_id from serial number. Returns device_id or None."""
+    #Look up device_id from serial number. Returns device_id or None.
     row = db.get_device_by_serial(serial)
     if row:
         return row[0]  # device_id
@@ -293,34 +293,6 @@ def handle_get_preferences(client, data):
         })
 
 
-def handle_cup_detection(device_id, data):
-    cup_detected = data.get("cup_detected")
-    timestamp = data.get("timestamp")
-
-    if cup_detected is None:
-        print(f"Device {device_id}: Missing cup_detected field")
-        return
-
-    action = "place_cup" if cup_detected else "pickup_cup"
-
-    if timestamp:
-        try:
-            happened_at = datetime.fromisoformat(timestamp)
-        except ValueError:
-            happened_at = datetime.now()
-    else:
-        happened_at = datetime.now()
-
-    user_id = db.get_user_id_for_device(device_id)
-
-    if user_id:
-        db.log_user_usage(user_id, device_id, action, happened_at)
-        #print(f"Device {device_id}: Logged {action} for user {user_id}")
-    else:
-        print(f"Device {device_id}: {action} (no user assigned)")
-
-
-
 def coffee_cool_time_physics(
     mass_kg,
     target_temp_c,
@@ -329,9 +301,10 @@ def coffee_cool_time_physics(
     room_temp_c=22.0,
     h=28                  # W/(m^2*K), still air
 ):
-    """
-    Estimate cooling time using Newton's law of cooling with physical parameters.
-    """
+    if abs(mass_kg) < 0.05:
+        return 0
+    #Estimate cooling time using Newton's law of cooling with physical parameters.
+    
     height = (mass_kg / 1000) / (math.pi * ((cup_radius_mm/1000) ** 2))
     surface_area_m2 = math.pi * ((cup_radius_mm / 1000) ** 2) + 2 * math.pi * height * (cup_radius_mm / 1000)
     c = 4186  # J/(kg*K) for water
@@ -359,7 +332,7 @@ def send_predicted_time(predicted_time, target_temp, timestamp, device_id, clien
     "timestamp": timestamp
     }
 
-    payload = json.dumps(msg)  # convert dict → JSON string
+    payload = json.dumps(msg)  # convert dict to JSON string
     client.publish(topic, payload)
 
 def handle_readings(device_id, data, client):

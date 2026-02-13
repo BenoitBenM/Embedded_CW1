@@ -1,16 +1,7 @@
-# mobile_app
+# Mobile application
 
-A new Flutter project.
+The mobile application for MugsHot uses the flutter framework, which primarly uses dart as the programming language of the framework.
 
-## Getting Started
+The key programming source files are found in lib/
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Running this flutter application will require you to download flutter onto your personal computer and then either running the application on an android emulator (using android studio) or by connecting your personal phone to your computer and uploading the application directly onto your mobile device.
